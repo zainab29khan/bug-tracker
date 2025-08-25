@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block title %}Report Bug - Bug Tracker{% endblock %}
+
+{% block content %}
+<h2>Report New Bug</h2>
+<form method="POST" action="{{ url_for('new_bug') }}">
+    {{ form.hidden_tag() }}
+    <div>
+        {{ form.title.label }}<br>
+        {{ form.title(size=32) }}<br>
+        {% for error in form.title.errors %}
+            <span class="error">{{ error }}</span>
+        {% endfor %}
+    </div>
+    <div>
+        {{ form.description.label }}<br>
+        {{ form.description(rows=6, cols=32) }}<br>
+        {% for error in form.description.errors %}
+            <span class="error">{{ error }}</span>
+        {% endfor %}
+    </div>
+    <div>
+        {{ form.status.label }}<br>
+        {{ form.status() }}<br>
+        {% for error in form.status.errors %}
+            <span class="error">{{ error }}</span>
+        {% endfor %}
+    </div>
+    <div>
+        {{ form.priority.label }}<br>
+        {{ form.priority() }}<br>
+        {% for error in form.priority.errors %}
+            <span class="error">{{ error }}</span>
+        {% endfor %}
+    </div>
+    <div>
+        {{ form.severity.label }}<br>
+        {{ form.severity() }}<br>
+        {% for error in form.severity.errors %}
+            <span class="error">{{ error }}</span>
+        {% endfor %}
+    </div>
+    <div>
+        <label for="project_id">Project</label><br>
+        <select name="project_id" id="project_id" required>
+            <option value="">Select Project</option>
+            {% for project in projects %}
+            <option value="{{ project.id }}">{{ project.name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div>
+        <label for="assigned_to">Assign To</label><br>
+        <select name="assigned_to" id="assigned_to">
+            <option value="">Unassigned</option>
+            {% for user in users %}
+            <option value="{{ user.id }}">{{ user.username }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div>
+        {{ form.submit(class="btn btn-primary") }}
+    </div>
+</form>
+{% endblock %}

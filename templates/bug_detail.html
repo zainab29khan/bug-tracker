@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% block title %}{{ bug.title }} - Bug Tracker{% endblock %}
+
+{% block content %}
+<div class="bug-header">
+    <h2>{{ bug.title }}</h2>
+    {% if bug.created_by == current_user.id %}
+    <div class="bug-actions">
+        <a href="{{ url_for('edit_bug', bug_id=bug.id) }}" class="btn btn-secondary">Edit</a>
+        <form method="POST" action="{{ url_for('delete_bug', bug_id=bug.id) }}" style="display:inline;">
+            <button type="submit" class="btn btn-danger" onclick="return confirm('Are you sure?')">Delete</button>
+        </form>
+    </div>
+    {% endif %}
+</div>
+
+<div class="bug-details">
+    <div class="detail">
+        <strong>Description:</strong>
+        <p>{{ bug.description }}</p>
+    </div>
+    <div class="detail">
+        <strong>Status:</strong>
+        <span class="status-{{ bug.status|lower|replace(' ', '-') }}">{{ bug.status }}</span>
+    </div>
+    <div class="detail">
+        <strong>Priority:</strong>
+        <span class="priority-{{ bug.priority|lower }}">{{ bug.priority }}</span>
+    </div>
+    <div class="detail">
+        <strong>Severity:</strong>
+        <span class="severity-{{ bug.severity|lower }}">{{ bug.severity }}</span>
+    </div>
+    <div class="detail">
+        <strong>Project:</strong>
+        {{ bug.project.name }}
+    </div>
+    <div class="detail">
+        <strong>Assigned To:</strong>
+        {{ bug.assignee.username if bug.assignee else 'Unassigned' }}
+    </div>
+    <div class="detail">
+        <strong>Reported By:</strong>
+        {{ bug.reporter.username }}
+    </div>
+    <div class="detail">
+        <strong>Created:</strong>
+        {{ bug.created_at.strftime('%Y-%m-%d %H:%M') }}
+    </div>
+    <div class="detail">
+        <strong>Last Updated:</strong>
+        {{ bug.updated_at.strftime('%Y-%m-%d %H:%M') }}
+    </div>
+</div>
+
+<div class="comments-section">
+    <h3>Comments</h3>
+    {% if bug.comments %}
+        {% for comment in bug.comments %}
+        <div class="comment">
+            <div class="comment-header">
+                <strong>{{ comment.author.username }}</strong>
+                <span>{{ comment.created_at.strftime('%Y-%m-%d %H:%M') }}</span>
+            </div>
+            <p>{{ comment.comment }}</p>
+        </div>
+        {% endfor %}
+    {% else %}
+        <p>No comments yet.</p>
+    {% endif %}
+
+    <div class="add-comment">
+        <h4>Add Comment</h4>
+        <form method="POST" action="{{ url_for('add_comment', bug_id=bug.id) }}">
+            {{ form.hidden_tag() }}
+            <div>
+                {{ form.comment(rows=4, cols=50, placeholder="Add your comment...") }}<br>
+                {% for error in form.comment.errors %}
+                    <span class="error">{{ error }}</span>
+                {% endfor %}
+            </div>
+            <div>
+                {{ form.submit(class="btn btn-primary") }}
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Bug Tracker{% endblock %}
+
+{% block content %}
+<h2>Dashboard - Welcome, {{ current_user.username }}!</h2>
+<br>
+<div class="dashboard-stats">
+    <div class="stat-card">
+        <h3>My Projects</h3>
+        <p>{{ user_projects|length }}</p>
+    </div>
+    <div class="stat-card">
+        <h3>Assigned Bugs</h3>
+        <p>{{ assigned_bugs|length }}</p>
+    </div>
+    <div class="stat-card">
+        <h3>Reported Bugs</h3>
+        <p>{{ created_bugs|length }}</p>
+    </div>
+</div>
+
+<div class="dashboard-sections">
+    <div class="section">
+        <h3>My Projects</h3>
+        {% if user_projects %}
+            <ul>
+            {% for project in user_projects %}
+                <li>{{ project.name }}</li>
+            {% endfor %}
+            </ul>
+        {% else %}
+            <p>No projects yet. <a href="{{ url_for('new_project') }}">Create one</a></p>
+        {% endif %}
+    </div>
+
+    <div class="section">
+        <h3>Assigned Bugs</h3>
+        {% if assigned_bugs %}
+            <ul>
+            {% for bug in assigned_bugs %}
+                <li><a href="{{ url_for('bug_detail', bug_id=bug.id) }}">{{ bug.title }}</a> - {{ bug.status }}</li>
+            {% endfor %}
+            </ul>
+        {% else %}
+            <p>No bugs assigned to you.</p>
+        {% endif %}
+    </div>
+
+    <div class="section">
+        <h3>My Reported Bugs</h3>
+        {% if created_bugs %}
+            <ul>
+            {% for bug in created_bugs %}
+                <li><a href="{{ url_for('bug_detail', bug_id=bug.id) }}">{{ bug.title }}</a> - {{ bug.status }}</li>
+            {% endfor %}
+            </ul>
+        {% else %}
+            <p>No bugs reported yet. <a href="{{ url_for('new_bug') }}">Report one</a></p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

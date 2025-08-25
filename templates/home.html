@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block title %}Home - Bug Tracker{% endblock %}
+
+{% block content %}
+<div class="hero">
+    <h1>Welcome to Bug Tracker</h1>
+    <p>A simple and efficient bug tracking system built with Flask and MySQL</p>
+    <div class="cta-buttons">
+        <a href="{{ url_for('register') }}" class="btn btn-primary">Get Started</a>
+        <a href="{{ url_for('login') }}" class="btn btn-secondary">Login</a>
+    </div>
+</div>
+
+<div class="features">
+    <div class="feature">
+        <h3>Track Bugs</h3>
+        <p>Easily report and track bugs across multiple projects</p>
+    </div>
+    <div class="feature">
+        <h3>Manage Projects</h3>
+        <p>Organize bugs by projects and assign them to team members</p>
+    </div>
+    <div class="feature">
+        <h3>Collaborate</h3>
+        <p>Add comments and discuss issues with your team</p>
+    </div>
+</div>
+{% endblock %}

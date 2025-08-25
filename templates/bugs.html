@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block title %}Bugs - Bug Tracker{% endblock %}
+
+{% block content %}
+<h2>All Bugs</h2>
+<a href="{{ url_for('new_bug') }}" class="btn btn-primary">Report New Bug</a>
+
+<!-- Search and Filter Form -->
+<form method="GET" action="{{ url_for('bugs') }}">
+    <input type="text" name="search" placeholder="Search..." value="{{ current_filters.search }}">
+    
+    <select name="status">
+        <option value="">All Statuses</option>
+        <option value="Open" {% if current_filters.status == 'Open' %}selected{% endif %}>Open</option>
+        <option value="Closed" {% if current_filters.status == 'Closed' %}selected{% endif %}>Closed</option>
+    </select>
+    
+    <select name="priority">
+        <option value="">All Priorities</option>
+        <option value="Low" {% if current_filters.priority == 'Low' %}selected{% endif %}>Low</option>
+        <option value="Medium" {% if current_filters.priority == 'Medium' %}selected{% endif %}>Medium</option>
+        <option value="High" {% if current_filters.priority == 'High' %}selected{% endif %}>High</option>
+    </select>
+    
+    <select name="severity">
+        <option value="">All Severities</option>
+        <option value="Minor" {% if current_filters.severity == 'Minor' %}selected{% endif %}>Minor</option>
+        <option value="Normal" {% if current_filters.severity == 'Normal' %}selected{% endif %}>Normal</option>
+        <option value="Critical" {% if current_filters.severity == 'Critical' %}selected{% endif %}>Critical</option>
+    </select>
+    
+    <select name="project_id">
+        <option value="">All Projects</option>
+        {% for project in projects %}
+            <option value="{{ project.id }}" {% if current_filters.project_id == project.id %}selected{% endif %}>{{ project.name }}</option>
+        {% endfor %}
+    </select>
+    
+    <select name="assigned_to">
+        <option value="">All Assignees</option>
+        {% for user in users %}
+            <option value="{{ user.id }}" {% if current_filters.assigned_to == user.id %}selected{% endif %}>{{ user.username }}</option>
+        {% endfor %}
+    </select>
+    
+    <button type="submit" class="btn btn-primary">Filter</button>
+</form>
+
+{% if bugs %}
+    <table>
+        <thead>
+            <tr>
+                <th>Title</th>
+                <th>Project</th>
+                <th>Status</th>
+                <th>Priority</th>
+                <th>Severity</th>
+                <th>Assigned To</th>
+                <th>Created By</th>
+                <th>Created At</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for bug in bugs %}
+            <tr>
+                <td><a href="{{ url_for('bug_detail', bug_id=bug.id) }}">{{ bug.title }}</a></td>
+                <td>{{ bug.project.name }}</td>
+                <td>{{ bug.status }}</td>
+                <td>{{ bug.priority }}</td>
+                <td>{{ bug.severity }}</td>
+                <td>{{ bug.assignee.username if bug.assignee else 'Unassigned' }}</td>
+                <td>{{ bug.reporter.username }}</td>
+                <td>{{ bug.created_at.strftime('%Y-%m-%d') }}</td>
+                <td>
+                    {% if bug.created_by == current_user.id %}
+                    <div class="bug-actions">
+                        <a href="{{ url_for('edit_bug', bug_id=bug.id) }}" class="btn btn-secondary">Edit</a>
+                        <form method="POST" action="{{ url_for('delete_bug', bug_id=bug.id) }}" style="display:inline;">
+                            <button type="submit" class="btn btn-danger" onclick="return confirm('Are you sure?')">Delete</button>
+                        </form>
+                    </div>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% else %}
+    <p>No bugs found. <a href="{{ url_for('new_bug') }}">Report the first bug</a></p>
+{% endif %}
+{% endblock %}
